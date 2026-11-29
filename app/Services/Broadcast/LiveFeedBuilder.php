@@ -270,7 +270,8 @@ class LiveFeedBuilder
             }
 
             if ($raid->raider_lineout) {
-                $teams[$defTeam]['extra']['lineout']++;
+                // 1 point; 2 in a super tackle situation (same rule as ScoreboardService).
+                $teams[$defTeam]['extra']['lineout'] += $raid->super_tackle ? 2 : 1;
             }
 
             if ($raid->all_out) {
