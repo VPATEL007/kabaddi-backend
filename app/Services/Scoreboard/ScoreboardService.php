@@ -251,7 +251,9 @@ class ScoreboardService implements ScoreboardServiceInterface
 
                 if ($raid->raider_lineout) {
                     // $teamsMap[$defendingTeamId]['extraPoints'] += 1;
-                    $teamsMap[$defendingTeamId]['raiderLineoutPoints'] += 1;
+                    // Raider out of bounds = 1 point to the defending team.
+                    // In a super tackle situation it is 2 points (both counted as extra/lineout points).
+                    $teamsMap[$defendingTeamId]['raiderLineoutPoints'] += $raid->super_tackle ? 2 : 1;
                 }
 
                 // All-out bonus
