@@ -51,14 +51,17 @@ class Raid extends Model
         return $this->hasOne(EventLog::class);
     }
 
-    // Accessor for emptyRaids attribute
+    // Accessor for emptyRaids attribute:
+    // consecutive empty raids by this raid's team, up to and including this raid, in the SAME half.
+    // Each half is a fresh start for the do-or-die count.
     public function getEmptyRaidsAttribute()
     {
-        // Get all raids for the current match, ordered by latest created date
         $raids = self::where('match_id', $this->match_id)
             ->where('raid_team_id', $this->raid_team_id)
-            ->orderByDesc('created_at')
-            ->get();
+            ->where('half', $this->half)
+            ->where('raid_number', '<=', $this->raid_number)
+            ->orderByDesc('raid_number')
+            ->get(['id', 'outcome']);
 
         $count = 0;
         foreach ($raids as $raid) {
