@@ -75,10 +75,17 @@ class LiveFeedBuilder
         $emptyStreak = array_fill_keys($teamIds, 0);
         $playByPlay = [];
         $lastRaid = null;
+        $streakHalf = null;
 
         foreach ($match->raids as $raid) {
             $lastRaid = $raid;
             $outcome = $raid->outcome;
+
+            // Each half is a fresh start for the do-or-die count.
+            if ($streakHalf !== (int) $raid->half) {
+                $streakHalf = (int) $raid->half;
+                $emptyStreak = array_fill_keys($teamIds, 0);
+            }
 
             if (!isset(self::OUTCOME_CODES[$outcome])) {
                 continue; // skipped / technical_point rows are not raids

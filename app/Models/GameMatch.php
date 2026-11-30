@@ -91,15 +91,31 @@ class GameMatch extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * Half the match is in now: 2 once the status is second_half or any raid was in the 2nd half.
+     */
+    public function currentHalf(): int
+    {
+        if ($this->status === MatchStatus::SECOND_HALF->value) {
+            return 2;
+        }
+
+        return max(1, (int) $this->raids()->max('half'));
+    }
+
+    /**
+     * Consecutive empty raids by this team in the CURRENT half (do-or-die counter).
+     * Each half is a fresh start, so this is 0 at the start of the 2nd half.
+     */
     public function getEmptyRaidsCount(int $teamId): int
     {
-        // Find the latest raid performed by this team
         $latestRaid = $this->raids()
             ->where('raid_team_id', $teamId)
-            ->latest()
+            ->where('half', $this->currentHalf())
+            ->orderByDesc('raid_number')
             ->first();
 
-        // The Raid model has an 'empty_raids' accessor that counts consecutive empty raids
+        // The Raid model's 'empty_raids' accessor counts consecutive empty raids up to that raid, within its half
         return $latestRaid ? $latestRaid->empty_raids : 0;
     }
 }
