@@ -26,7 +26,10 @@ class PartnerFeedController extends Controller
     {
         $partner = $this->partner($request);
 
-        $states = MatchBroadcastState::whereIn('match_id', $partner->accessibleMatchIds())
+        $matchIds = $partner->accessibleMatchIds(); // null = every match
+
+        $states = MatchBroadcastState::query()
+            ->when($matchIds !== null, fn($q) => $q->whereIn('match_id', $matchIds))
             ->where('current_version', '>', 0)
             ->get()
             ->keyBy('match_id');

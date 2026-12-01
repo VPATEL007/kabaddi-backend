@@ -13,12 +13,14 @@ class BroadcastPartner extends Model
         'api_key_prefix',
         'rate_limit',
         'is_active',
+        'all_matches',
     ];
 
     protected $hidden = ['api_key_hash'];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'all_matches' => 'boolean',
         'rate_limit' => 'integer',
     ];
 
@@ -63,6 +65,10 @@ class BroadcastPartner extends Model
 
     public function canAccessMatch(GameMatch $match): bool
     {
+        if ($this->all_matches) {
+            return true;
+        }
+
         return $this->access()
             ->where(function ($q) use ($match) {
                 $q->where('match_id', $match->id);
@@ -75,9 +81,14 @@ class BroadcastPartner extends Model
 
     /**
      * Ids of matches this partner may see (direct grants + all matches of granted tournaments).
+     * Returns null when the partner may see every match.
      */
-    public function accessibleMatchIds(): array
+    public function accessibleMatchIds(): ?array
     {
+        if ($this->all_matches) {
+            return null;
+        }
+
         $grants = $this->access()->get();
 
         $matchIds = $grants->pluck('match_id')->filter()->all();
