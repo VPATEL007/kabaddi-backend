@@ -2,7 +2,9 @@
 
 namespace App\Services\Broadcast;
 
+use App\Enums\MatchStatus;
 use App\Events\MatchFeedUpdated;
+use App\Models\GameMatch;
 use App\Models\MatchBroadcastState;
 use App\Models\MatchFeedSnapshot;
 use Illuminate\Support\Facades\DB;
@@ -41,11 +43,14 @@ class BroadcastPublisher
 
     /**
      * Called from scoring code after a change. Publishes only when the feed is on and in Auto mode.
+     * A live match that has never had a feed gets one switched on automatically (Auto mode),
+     * so the feed starts when the scorer starts the match. A feed the scorer turned off stays off.
      */
     public function trigger(int $matchId, string $event): void
     {
         try {
-            $state = MatchBroadcastState::where('match_id', $matchId)->first();
+            $state = MatchBroadcastState::where('match_id', $matchId)->first()
+                ?? $this->autoStart($matchId);
             if (!$state || !$state->enabled || !$state->isAuto()) {
                 return;
             }
@@ -63,6 +68,25 @@ class BroadcastPublisher
             $this->flushRegistered = true;
             app()->terminating(fn() => $this->flush());
         }
+    }
+
+    /**
+     * Switches the feed on for a match that has no feed state yet, once the match is live.
+     */
+    private function autoStart(int $matchId): ?MatchBroadcastState
+    {
+        $status = GameMatch::whereKey($matchId)->value('status');
+        $status = $status instanceof MatchStatus ? $status->value : $status;
+
+        if (!in_array($status, MatchStatus::isLive(), true)) {
+            return null;
+        }
+
+        // createOrFirst: safe if two requests start the feed at the same moment (unique match_id).
+        return MatchBroadcastState::createOrFirst(
+            ['match_id' => $matchId],
+            ['enabled' => true, 'mode' => MatchBroadcastState::MODE_AUTO]
+        );
     }
 
     public function flush(): void

@@ -17,9 +17,19 @@ Each time something happens in a match (a raid, a card, a substitution or a corr
 |---|---|
 | API base URL | `https://statifyy.com/api/v1/broadcast` |
 | API key | Sent to you privately, for example `kbd_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` |
-| Access | The tournaments or matches assigned to your key |
+| Access | All matches, or the tournaments / matches assigned to your key |
 
 Send the key in the `X-API-Key` header on every request. Keep it secret and use it from your servers only, not in public web pages or apps. If it leaks, tell us and we will issue a new one.
+
+### When match data is available
+
+The live feed for a match **starts automatically when the scorer starts the match**. You do not need to ask us to switch it on.
+
+| Match state | What you get |
+|---|---|
+| Not started yet (scheduled) | Not in the `/matches` list. `/live` returns **404** "The live feed for this match has not started yet." |
+| Started (live) | In the `/matches` list. `/live` returns **200** with the full match data, updated after every raid. |
+| Completed | Still available, with the result. |
 
 ---
 
@@ -56,7 +66,7 @@ Optional filters: `status=live|scheduled|completed`, `date=YYYY-MM-DD`.
 }
 ```
 
-A match appears here once its live feed has started.
+A match appears here as soon as the scorer starts it. Use `status=live` to get only the matches being played now.
 
 ### 2.2 Get the live match data
 
@@ -257,8 +267,8 @@ If you already use our earlier live scoring JSON:
 
 | Event | When |
 |---|---|
-| `feed.started` | Live feed started for the match |
-| `match.started` | Match moved from scheduled to live |
+| `feed.started` | Live feed switched on by the Statifyy team (usually the feed starts on its own with `match.started`) |
+| `match.started` | Match moved from scheduled to live. Usually the first version you receive. |
 | `raid.completed` | A raid was recorded |
 | `raid.skipped` | A raid turn was skipped |
 | `technical.point` | Technical point awarded |
@@ -281,8 +291,8 @@ Corrections always come as a **new, higher version**, so keeping the highest ver
 | 200 | OK |
 | 304 | Nothing new since the version you sent |
 | 401 | Missing or invalid API key |
-| 403 | Your key has no access to this match |
-| 404 | Match not found, or its live feed has not started yet |
+| 403 | Your key has no access to this match (WebSocket subscription) |
+| 404 | `Match not found.`: wrong match id, or your key has no access to it.<br>`The live feed for this match has not started yet.`: the match exists but the scorer has not started it. Try again once it starts. |
 | 422 | Invalid request parameters |
 | 429 | Rate limit reached. Wait a few seconds and try again. |
 
