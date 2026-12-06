@@ -32,7 +32,10 @@ class CreateMatchRequest extends FormRequest
             'toss_winner_team_id' => 'nullable|exists:teams,id',
             'toss_decision' => 'nullable|string',
             'stage' => 'nullable|string|in:League Match,Knockout Match,Quarterfinal,Semi Final,Final',
-            'is_fixture' => 'nullable|boolean'
+            'is_fixture' => 'nullable|boolean',
+            'category' => 'nullable|string|max:100', // stored as matches.tournament_type
+            'gender' => 'nullable|string|max:50',
+            'ground_type' => 'nullable|string|max:100',
         ];
     }
 

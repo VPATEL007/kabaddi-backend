@@ -53,6 +53,9 @@ class MatchService implements MatchServiceInterface
             'stage' => $request->input('stage'),
             'created_by' => $request->user()->id,
             'is_fixture' => $request->input('is_fixture') ?? false,
+            'tournament_type' => $request->input('category'),
+            'gender' => $request->input('gender'),
+            'ground_type' => $request->input('ground_type'),
         ]);
 
         if ($request->getTeamA() && $request->getTeamB()) {
@@ -97,6 +100,12 @@ class MatchService implements MatchServiceInterface
             $status = $match->status instanceof MatchStatus ? $match->status : MatchStatus::from($match->status);
         }
         $data['status'] = $status;
+
+        // The API field is 'category'; the column is 'tournament_type'
+        if (array_key_exists('category', $data)) {
+            $data['tournament_type'] = $data['category'];
+            unset($data['category']);
+        }
 
         $isFixture = $data['is_fixture'] ?? $match->is_fixture;
         if ($isFixture) {
