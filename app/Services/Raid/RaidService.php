@@ -100,7 +100,8 @@ class RaidService implements RaidServiceInterface
                 'raider_lineout' => $data['raider_lineout'] ?? false,
                 'all_out' => $data['all_out'] ?? false,
                 'is_do_or_die' => $data['is_do_or_die'] ?? false,
-                'state_snapshot' => $snapshot
+                'state_snapshot' => $snapshot,
+                'lineup_snapshot' => $this->lineupSnapshot($match),
             ]);
 
             // Save defenders
@@ -470,7 +471,8 @@ class RaidService implements RaidServiceInterface
                 'half' => $data['half'],
                 'raid_team_id' => $data['raid_team_id'],
                 'outcome' => "skipped",
-                'state_snapshot' => $snapshot
+                'state_snapshot' => $snapshot,
+                'lineup_snapshot' => $this->lineupSnapshot($match),
             ]);
         });
 
@@ -518,5 +520,25 @@ class RaidService implements RaidServiceInterface
                 //, 'is_substitute' => false
             ]);
         }
+    }
+
+    /**
+     * Who is on the mat and who is on the bench for both teams, taken from the match players as
+     * loaded at the start of the request (before this raid's outs / revivals are applied).
+     * Stored once per raid and never updated, so it stays a true record even after substitutions.
+     *
+     * [{"team_id": 5, "playing": [11, 12, ...], "substitutes": [18, 19]}, {"team_id": 7, ...}]
+     */
+    private function lineupSnapshot(GameMatch $match): array
+    {
+        return $match->teams->pluck('team_id')->map(function ($teamId) use ($match) {
+            $players = $match->matchPlayers->where('team_id', $teamId);
+
+            return [
+                'team_id' => (int) $teamId,
+                'playing' => $players->where('is_playing', true)->pluck('user_id')->map(fn($id) => (int) $id)->values()->all(),
+                'substitutes' => $players->where('is_substitute', true)->pluck('user_id')->map(fn($id) => (int) $id)->values()->all(),
+            ];
+        })->values()->all();
     }
 }

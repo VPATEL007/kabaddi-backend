@@ -19,7 +19,8 @@ class Raid extends Model
         'raider_lineout',
         'all_out',
         'is_do_or_die',
-        'state_snapshot'
+        'state_snapshot',
+        'lineup_snapshot',
     ];
 
     protected $casts = [
@@ -31,6 +32,7 @@ class Raid extends Model
         'is_do_or_die' => 'boolean',
         'raid_number' => 'integer',
         'state_snapshot' => 'array',
+        'lineup_snapshot' => 'array',
     ];
 
     public function defenders()
