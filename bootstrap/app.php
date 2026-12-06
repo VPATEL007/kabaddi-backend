@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'broadcast.partner' => \App\Http\Middleware\AuthenticateBroadcastPartner::class,
         ]);
+
+        // No web login page exists: never redirect guests, so an unauthenticated call always
+        // reaches the AuthenticationException handler below (JSON 401) instead of a 500.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
@@ -39,12 +43,14 @@ return Application::configure(basePath: dirname(__DIR__))
             return response()->json(['message' => 'Server error'], 500);
         });
 
-        // Authentication errors
+        // Authentication errors: missing / expired / revoked token (e.g. logged in on another device).
+        // Always JSON with HTTP 401 for the API, even without an Accept header (otherwise Laravel
+        // tries to redirect to a web login route that does not exist and returns a 500).
         $exceptions->render(function (
             AuthenticationException $e,
             $request
         ) {
-            if (! $request->expectsJson()) {
+            if (! $request->expectsJson() && ! $request->is('api/*')) {
                 return;
             }
 
@@ -56,7 +62,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ? 'Invalid or expired access token'
                     : 'Access token is missing',
                 'error' => 'unauthenticated',
-            ], 200);
+            ], 401);
         });
 
 
