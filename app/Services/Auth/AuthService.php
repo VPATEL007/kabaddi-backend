@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Http\Requests\Auth\LoginRequest;
 
 class AuthService implements AuthServiceInterface
@@ -19,9 +20,17 @@ class AuthService implements AuthServiceInterface
             $user->update(['fcm_token' => $request->fcm_token]);
         }
 
+        // One device per account: logging in ends every earlier session, so the previous
+        // device's token stops working and its next API call gets 'unauthenticated'.
+        $token = DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+
+            return $user->createToken('mobile-auth')->accessToken;
+        });
+
         return [
             'user' => $user,
-            'token' => $user->createToken('mobile-auth')->accessToken,
+            'token' => $token,
         ];
     }
 
