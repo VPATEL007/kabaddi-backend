@@ -99,6 +99,7 @@ class RaidService implements RaidServiceInterface
                 'super_tackle' => $data['super_tackle'] ?? false,
                 'raider_lineout' => $data['raider_lineout'] ?? false,
                 'all_out' => $data['all_out'] ?? false,
+                'is_do_or_die' => $data['is_do_or_die'] ?? false,
                 'state_snapshot' => $snapshot
             ]);
 
@@ -276,7 +277,8 @@ class RaidService implements RaidServiceInterface
                 'super_raid' => $data['super_raid'] ?? false,
                 'super_tackle' => $data['super_tackle'] ?? false,
                 'raider_lineout' => $data['raider_lineout'] ?? false,
-                'all_out' => $data['all_out'] ?? false
+                'all_out' => $data['all_out'] ?? false,
+                'is_do_or_die' => $data['is_do_or_die'] ?? $raid->is_do_or_die, // not sent = keep current
             ]);
 
             // Delete old relations

@@ -26,6 +26,7 @@ class UpdateRaidRequest extends FormRequest
             'super_tackle' => ['nullable', 'boolean'],
             'raider_lineout' => ['nullable', 'boolean'],
             'all_out' => ['nullable', 'boolean'],
+            'is_do_or_die' => ['nullable', 'boolean'],
 
             'defenders' => ['nullable', 'array', 'exists:users,id'],
 
