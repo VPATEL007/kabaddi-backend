@@ -79,6 +79,9 @@ class MatchService implements MatchServiceInterface
                         'is_captain'    => $player['is_captain'] ?? false,
                         'is_playing'    => $i <= 7 ? true : false,
                         'is_substitute' => $i > 7 ? true : false,
+                        // original lineup, never changed by substitutions
+                        'is_started'     => $i <= 7,
+                        'is_substituted' => $i > 7,
                     ]);
                     $i++;
                 }
@@ -253,6 +256,15 @@ class MatchService implements MatchServiceInterface
 
         $match = GameMatch::findOrFail($matchId);
 
+        // Original lineup (is_started / is_substituted) is chosen here until the match starts.
+        // Once it has started, each player keeps the flags they had; a player added later gets neither.
+        $status = $match->status instanceof MatchStatus ? $match->status : MatchStatus::tryFrom((string) $match->status);
+        $lineupOpen = ($status === null || $status === MatchStatus::UPCOMING) && !$match->raids()->exists();
+        $originalLineup = $lineupOpen ? collect() : MatchPlayer::where('match_id', $matchId)
+            ->where('team_id', $request->getTeamId())
+            ->get(['user_id', 'is_started', 'is_substituted'])
+            ->keyBy('user_id');
+
         // delete existing players for this match + team
         MatchPlayer::where('match_id', $matchId)
             ->where('team_id', $request->getTeamId())
@@ -267,6 +279,8 @@ class MatchService implements MatchServiceInterface
                 'user_id'       => $playerId,
                 'is_playing'    => true,
                 'is_substitute' => false,
+                'is_started'     => $lineupOpen ? true : (bool) $originalLineup->get($playerId)?->is_started,
+                'is_substituted' => $lineupOpen ? false : (bool) $originalLineup->get($playerId)?->is_substituted,
             ]);
         }
 
@@ -277,6 +291,8 @@ class MatchService implements MatchServiceInterface
                 'user_id'       => $playerId,
                 'is_playing'    => false,
                 'is_substitute' => true,
+                'is_started'     => $lineupOpen ? false : (bool) $originalLineup->get($playerId)?->is_started,
+                'is_substituted' => $lineupOpen ? true : (bool) $originalLineup->get($playerId)?->is_substituted,
             ]);
         }
 
