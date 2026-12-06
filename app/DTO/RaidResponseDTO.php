@@ -23,6 +23,7 @@ class RaidResponseDTO
             'super_tackle' => (bool) $raid->super_tackle,
             'raider_lineout' => (bool) $raid->raider_lineout,
             'all_out' => (bool) $raid->all_out,
+            'is_do_or_die' => (bool) $raid->is_do_or_die,
 
             'defenders' => $raid->defenders->pluck('user_id')->values(),
             'tacklers' => $raid->tacklers ? (int) $raid->tacklers->user_id : null,

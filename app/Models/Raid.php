@@ -18,6 +18,7 @@ class Raid extends Model
         'super_tackle',
         'raider_lineout',
         'all_out',
+        'is_do_or_die',
         'state_snapshot'
     ];
 
@@ -27,6 +28,7 @@ class Raid extends Model
         'super_tackle' => 'boolean',
         'raider_lineout' => 'boolean',
         'all_out' => 'boolean',
+        'is_do_or_die' => 'boolean',
         'raid_number' => 'integer',
         'state_snapshot' => 'array',
     ];
