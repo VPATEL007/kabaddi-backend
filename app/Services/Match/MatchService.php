@@ -147,6 +147,10 @@ class MatchService implements MatchServiceInterface
 
         $match->update($data);
 
+        // Status may have moved into / out of live or completed
+        app(MatchScoreSyncer::class)->sync($matchId);
+        $match->refresh();
+
         if ($status->value !== $previousStatus) {
             app(BroadcastPublisher::class)->trigger($matchId, match (true) {
                 $status === MatchStatus::COMPLETED => BroadcastPublisher::EVENT_ENDED,

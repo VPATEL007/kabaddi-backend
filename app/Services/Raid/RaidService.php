@@ -7,6 +7,7 @@ use App\Models\EventLog;
 use App\Models\GameMatch;
 use App\Models\Raid;
 use App\Services\Broadcast\BroadcastPublisher;
+use App\Services\Match\MatchScoreSyncer;
 use App\Services\Scoreboard\ScoreboardServiceInterface;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -250,6 +251,8 @@ class RaidService implements RaidServiceInterface
             'score_after_raid' => $data['teamBreakdowns'] ?? [],
         ]);
 
+        app(MatchScoreSyncer::class)->sync($matchId);
+
         app(BroadcastPublisher::class)->trigger($matchId, BroadcastPublisher::EVENT_RAID_COMPLETED);
 
         return $raid->load(['defenders', 'tacklers', 'defenderLineouts']);
@@ -379,6 +382,8 @@ class RaidService implements RaidServiceInterface
             ]);
         });
 
+        app(MatchScoreSyncer::class)->sync($matchId);
+
         app(BroadcastPublisher::class)->trigger($matchId, BroadcastPublisher::EVENT_CORRECTED);
 
         return $raid->load(['defenders', 'tacklers', 'defenderLineouts']);
@@ -425,6 +430,8 @@ class RaidService implements RaidServiceInterface
             $match->status = MatchStatus::UPCOMING;
         }
         $match->save();
+
+        app(MatchScoreSyncer::class)->sync($match->id);
 
         app(BroadcastPublisher::class)->trigger($match->id, BroadcastPublisher::EVENT_CORRECTED);
     }
@@ -484,6 +491,8 @@ class RaidService implements RaidServiceInterface
             'summary' => $data['event_summary'] ?? 'Raid skipped',
             'score_after_raid' => $data['teamBreakdowns'] ?? [],
         ]);
+
+        app(MatchScoreSyncer::class)->sync($matchId);
 
         app(BroadcastPublisher::class)->trigger($matchId, BroadcastPublisher::EVENT_RAID_SKIPPED);
 
