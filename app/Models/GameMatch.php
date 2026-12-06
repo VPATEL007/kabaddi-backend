@@ -38,6 +38,8 @@ class GameMatch extends Model
     protected $casts = [
         'status' => MatchStatus::class,
         'is_fixture' => 'boolean',
+        'team_a_score' => 'integer',
+        'team_b_score' => 'integer',
     ];
 
     public function teams()
