@@ -14,6 +14,8 @@ class MatchPlayer extends Model
         'is_captain',
         'is_playing',
         'is_substitute',
+        'is_started',     // original lineup: set once before the match starts, never by substitutions
+        'is_substituted', // original lineup: set once before the match starts, never by substitutions
         'green_card',
         'yellow_card',
         'red_card',
@@ -23,6 +25,8 @@ class MatchPlayer extends Model
         'is_captain' => 'boolean',
         'is_playing' => 'boolean',
         'is_substitute' => 'boolean',
+        'is_started' => 'boolean',
+        'is_substituted' => 'boolean',
         'green_card' => 'integer',
         'yellow_card' => 'integer',
         'red_card' => 'integer',
