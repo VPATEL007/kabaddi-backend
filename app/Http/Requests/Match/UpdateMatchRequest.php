@@ -25,6 +25,9 @@ class UpdateMatchRequest extends FormRequest
             'tournament_match_no' => 'nullable|integer',
             'stage' => 'nullable|string|in:League Match,Knockout Match,Quarterfinal,Semi Final,Final',
             'is_fixture' => 'nullable|boolean',
+            'category' => 'nullable|string|max:100', // stored as matches.tournament_type
+            'gender' => 'nullable|string|max:50',
+            'ground_type' => 'nullable|string|max:100',
         ];
     }
 }

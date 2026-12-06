@@ -30,6 +30,9 @@ class GameMatch extends Model
         'winner_team_id',
         'stage',
         'is_fixture',
+        'tournament_type',
+        'gender',
+        'ground_type',
     ];
 
     protected $casts = [
