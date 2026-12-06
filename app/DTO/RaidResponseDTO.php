@@ -32,6 +32,7 @@ class RaidResponseDTO
             'score_after_raid' => $raid->eventLog ? $raid->eventLog->score_after_raid : null,
             
             'empty_raids' => $raid->empty_raids,
+            'lineup_snapshot' => $raid->lineup_snapshot,
         ];
     }
 }
