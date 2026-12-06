@@ -96,7 +96,10 @@ class GameMatch extends Model
      */
     public function currentHalf(): int
     {
-        if ($this->status === MatchStatus::SECOND_HALF->value) {
+        // 'status' is cast to MatchStatus, so compare against the enum (string kept for un-cast values)
+        $status = $this->status instanceof MatchStatus ? $this->status : MatchStatus::tryFrom((string) $this->status);
+
+        if ($status === MatchStatus::SECOND_HALF) {
             return 2;
         }
 
