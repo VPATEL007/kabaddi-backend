@@ -34,8 +34,10 @@ class MatchPlayer extends Model
 
     /**
      * Columns that belong to the person, not to the court slot.
+     * is_started / is_substituted are the person's ORIGINAL lineup role: they must move with the
+     * player on a substitution, otherwise the incoming player would inherit the outgoing one's.
      */
-    public const PERSONAL_COLUMNS = ['user_id', 'is_captain', 'green_card', 'yellow_card', 'red_card'];
+    public const PERSONAL_COLUMNS = ['user_id', 'is_captain', 'green_card', 'yellow_card', 'red_card', 'is_started', 'is_substituted'];
 
     /**
      * Replacement: the two players trade rows. Each row is a slot, and its is_playing,
