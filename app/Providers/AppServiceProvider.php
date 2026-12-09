@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\Broadcast\BroadcastPublisher;
+use App\Services\Realtime\MatchRealtimeNotifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -17,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Singleton so several feed triggers in one request collapse into one publish.
         $this->app->singleton(BroadcastPublisher::class);
+        $this->app->singleton(MatchRealtimeNotifier::class);
     }
 
     /**
