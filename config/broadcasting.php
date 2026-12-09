@@ -6,7 +6,8 @@ return [
     |--------------------------------------------------------------------------
     | Default Broadcaster
     |--------------------------------------------------------------------------
-    | "reverb" pushes the broadcaster live feed over WebSocket (Laravel Reverb).
+    | "reverb" (self-hosted Laravel Reverb) or "pusher" (hosted Pusher Channels) pushes the
+    | broadcaster live feed and the mobile app match events over WebSocket.
     */
 
     'default' => env('BROADCAST_CONNECTION', 'null'),
@@ -25,6 +26,28 @@ return [
                 'port' => env('REVERB_BACKEND_PORT', env('REVERB_PORT', 443)),
                 'scheme' => env('REVERB_BACKEND_SCHEME', env('REVERB_SCHEME', 'https')),
                 'useTLS' => env('REVERB_BACKEND_SCHEME', env('REVERB_SCHEME', 'https')) === 'https',
+            ],
+            'client_options' => [
+                'timeout' => 2,
+            ],
+            // Public address the MOBILE APP connects to (returned by GET /api/realtime/config).
+            'public' => [
+                'host' => env('REVERB_HOST'),
+                'port' => (int) env('REVERB_PORT', 443),
+                'scheme' => env('REVERB_SCHEME', 'https'),
+            ],
+        ],
+
+        // Hosted Pusher Channels: works on shared hosting (the backend only makes HTTPS calls).
+        // Mobile apps connect with any Pusher client using PUSHER_APP_KEY + PUSHER_APP_CLUSTER.
+        'pusher' => [
+            'driver' => 'pusher',
+            'key' => env('PUSHER_APP_KEY'),
+            'secret' => env('PUSHER_APP_SECRET'),
+            'app_id' => env('PUSHER_APP_ID'),
+            'options' => [
+                'cluster' => env('PUSHER_APP_CLUSTER', 'ap2'),
+                'useTLS' => true,
             ],
             'client_options' => [
                 'timeout' => 2,

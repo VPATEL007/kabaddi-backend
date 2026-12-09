@@ -9,6 +9,7 @@ use App\Http\Controllers\Team\TeamController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\Match\MatchController;
 use App\Http\Controllers\Raid\RaidController;
+use App\Http\Controllers\Realtime\RealtimeController;
 use App\Http\Controllers\ScoreboardController;
 use App\Http\Controllers\Tournament\TournamentController;
 use App\Http\Controllers\User\PlayerStatsController;
@@ -104,6 +105,12 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/', [EventController::class, 'store']);
         Route::post('{event}', [EventController::class, 'update']);
         Route::delete('{event}', [EventController::class, 'destroy']);
+    });
+
+    // Mobile app real-time match events (socket settings + current state)
+    Route::prefix('realtime')->group(function () {
+        Route::get('config', [RealtimeController::class, 'config']);
+        Route::get('match/{id}', [RealtimeController::class, 'match']);
     });
 
     Route::post('logout', [AuthController::class, 'logout']);

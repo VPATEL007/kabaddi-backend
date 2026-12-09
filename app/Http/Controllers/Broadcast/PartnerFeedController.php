@@ -135,8 +135,9 @@ class PartnerFeedController extends Controller
             return response()->json(['message' => 'You do not have access to this match.'], 403);
         }
 
-        $key = config('broadcasting.connections.reverb.key');
-        $secret = config('broadcasting.connections.reverb.secret');
+        $connection = config('broadcasting.default') === 'pusher' ? 'pusher' : 'reverb';
+        $key = config("broadcasting.connections.{$connection}.key");
+        $secret = config("broadcasting.connections.{$connection}.secret");
         $signature = hash_hmac('sha256', $data['socket_id'] . ':' . $data['channel_name'], $secret);
 
         return response()->json(['auth' => $key . ':' . $signature]);

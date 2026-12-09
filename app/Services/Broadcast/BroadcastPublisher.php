@@ -7,6 +7,7 @@ use App\Events\MatchFeedUpdated;
 use App\Models\GameMatch;
 use App\Models\MatchBroadcastState;
 use App\Models\MatchFeedSnapshot;
+use App\Services\Realtime\MatchRealtimeNotifier;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -48,6 +49,9 @@ class BroadcastPublisher
      */
     public function trigger(int $matchId, string $event): void
     {
+        // Mobile app real-time push: always on, independent of the partner feed state below.
+        app(MatchRealtimeNotifier::class)->notify($matchId, $event, $event === self::EVENT_CORRECTED);
+
         try {
             $state = MatchBroadcastState::where('match_id', $matchId)->first()
                 ?? $this->autoStart($matchId);
