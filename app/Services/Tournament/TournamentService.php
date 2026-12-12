@@ -137,12 +137,18 @@ class TournamentService implements TournamentServiceInterface
             $query = Tournament::where('created_by', Auth::id());
         }
 
-        if (strtolower(request()->get('status')) == 'live') {
-            $query->whereDate('start_date', '<=', now())->whereDate('end_date', '>=', now());
-        } else if (strtolower(request()->get('status')) == 'upcoming') {
-            $query->whereDate('start_date', '>', now());
-        } else if (strtolower(request()->get('status')) == 'completed') {
-            $query->whereDate('end_date', '<', now());
+        // Same rule as Tournament::status (dates in the tournament timezone; the end date is
+        // included, so a tournament ending today stays live until 23:59).
+        $today = Tournament::today();
+        $notEnded = fn($q) => $q->whereNull('ends_on')->orWhere('ends_on', '>=', $today);
+        $status = strtolower((string) request()->get('status'));
+
+        if ($status === Tournament::STATUS_LIVE) {
+            $query->where('starts_on', '<=', $today)->where($notEnded);
+        } else if ($status === Tournament::STATUS_UPCOMING) {
+            $query->where('starts_on', '>', $today)->where($notEnded);
+        } else if ($status === Tournament::STATUS_COMPLETED) {
+            $query->where('ends_on', '<', $today);
         }
 
         if ($search) {
@@ -152,18 +158,8 @@ class TournamentService implements TournamentServiceInterface
         $perPage = (int) request()->get('per_page', 15);
         $perPage = $perPage > 0 ? $perPage : 15;
 
-        $data = $query->latest()->paginate($perPage);
-
-        $statusFilter = strtolower(request()->get('status'));
-        if (in_array($statusFilter, ['live', 'upcoming', 'completed'])) {
-            foreach ($data as $tournament) {
-                if ($tournament->status !== $statusFilter) {
-                    $tournament->update(['status' => $statusFilter]);
-                }
-            }
-        }
-
-        return $data;
+        // Status is worked out from the dates when read (Tournament::status), so listing never writes it.
+        return $query->latest()->paginate($perPage);
     }
 
     public function addTeams(int $tournamentId, array $teamIds)
