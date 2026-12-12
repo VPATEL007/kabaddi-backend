@@ -46,6 +46,15 @@ class User extends Authenticatable
         ];
     }
 
+    /** Roles a user can pick. The column default is lowercase 'all-rounder', so that value means "not picked yet". */
+    public const ROLES = ['Raider', 'Defender', 'All-Rounder'];
+
+    /** False until the user has saved Create Profile with a full name and a role (API field: is_new). */
+    public function hasCompletedProfile(): bool
+    {
+        return filled($this->fullname) && in_array($this->role, self::ROLES, true);
+    }
+
     public function teams()
     {
         return $this->belongsToMany(Team::class, 'team_user');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\User;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UserUpdateRequest extends FormRequest
@@ -9,6 +10,25 @@ class UserUpdateRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /**
+     * Accept the role in any letter case. The app prefills the column default 'all-rounder' and sends
+     * it back as is, which the 'in' rule below would reject.
+     */
+    protected function prepareForValidation(): void
+    {
+        $role = $this->input('role');
+        if (!is_string($role)) {
+            return;
+        }
+
+        foreach (User::ROLES as $allowed) {
+            if (strcasecmp(trim($role), $allowed) === 0) {
+                $this->merge(['role' => $allowed]);
+                return;
+            }
+        }
     }
 
     public function rules(): array
