@@ -56,6 +56,8 @@ class MatchService implements MatchServiceInterface
             'tournament_type' => $request->input('category'),
             'gender' => $request->input('gender'),
             'ground_type' => $request->input('ground_type'),
+            'country' => $request->input('country'),
+            'state' => $request->input('state'),
         ]);
 
         if ($request->getTeamA() && $request->getTeamB()) {
