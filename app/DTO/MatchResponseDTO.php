@@ -36,6 +36,8 @@ class MatchResponseDTO
             'tournament_type' => $match->tournament_type,
             'gender' => $match->gender,
             'ground_type' => $match->ground_type,
+            'country' => $match->country,
+            'state' => $match->state,
             'current raid' => $match->raids()->latest()->first() ? RaidResponseDTO::fromModel($match->raids()->latest()->first()) : null,
             'created_by' => $match->created_by ? UserResponseDTO::fromModel($match->creator) : null,
             'is_fixture' => $match->is_fixture,

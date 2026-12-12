@@ -36,6 +36,8 @@ class CreateMatchRequest extends FormRequest
             'category' => 'nullable|string|max:100', // stored as matches.tournament_type
             'gender' => 'nullable|string|max:50',
             'ground_type' => 'nullable|string|max:100',
+            'country' => 'nullable|string|max:100',
+            'state' => 'nullable|string|max:100',
         ];
     }
 

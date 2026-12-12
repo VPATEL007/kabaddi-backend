@@ -33,6 +33,8 @@ class GameMatch extends Model
         'tournament_type',
         'gender',
         'ground_type',
+        'country',
+        'state',
     ];
 
     protected $casts = [
