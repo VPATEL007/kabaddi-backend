@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\DTO\User\UserResponseDTO;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +46,8 @@ class AuthService implements AuthServiceInterface
                     'is_valid' => $user !== null,
                     // Lets the app send an unfinished registration to Create Profile on launch, not only at login.
                     'is_new' => $user !== null && ! $user->hasCompletedProfile(),
+                    // Same shape as the login response, so the app needs no extra profile call on launch.
+                    'user' => $user !== null ? UserResponseDTO::make($user) : null,
                 ],
             ]);
         } catch (\Throwable $e) {
@@ -53,6 +56,7 @@ class AuthService implements AuthServiceInterface
                 'data' => [
                     'is_valid' => false,
                     'is_new' => false,
+                    'user' => null,
                 ],
             ]);
         }
