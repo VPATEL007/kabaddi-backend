@@ -67,6 +67,10 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'UTC'),
 
+    // Local timezone for tournament start / end dates: a tournament ending on 12 Dec is
+    // "completed" from 00:00 on 13 Dec in this timezone (not in the server's UTC).
+    'tournament_timezone' => env('TOURNAMENT_TIMEZONE', 'Asia/Kolkata'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
