@@ -43,6 +43,8 @@ class AuthService implements AuthServiceInterface
                 'message' => 'Token status retrieved successfully',
                 'data' => [
                     'is_valid' => $user !== null,
+                    // Lets the app send an unfinished registration to Create Profile on launch, not only at login.
+                    'is_new' => $user !== null && ! $user->hasCompletedProfile(),
                 ],
             ]);
         } catch (\Throwable $e) {
@@ -50,6 +52,7 @@ class AuthService implements AuthServiceInterface
                 'message' => 'Token status retrieved successfully',
                 'data' => [
                     'is_valid' => false,
+                    'is_new' => false,
                 ],
             ]);
         }

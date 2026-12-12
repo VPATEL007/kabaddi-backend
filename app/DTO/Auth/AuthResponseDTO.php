@@ -14,7 +14,7 @@ class AuthResponseDTO
         return [
             'access_token' => $token,
             'user' => UserResponseDTO::make($user),
-            'is_new' => is_null($user->fullname),
+            'is_new' => ! $user->hasCompletedProfile(),
         ];
     }
 }
