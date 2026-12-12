@@ -129,4 +129,44 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => $e->getMessage(),
             ], 200);
         });
+
+
+        // API calls WITHOUT "Accept: application/json" (the mobile app sends none). Laravel would
+        // answer a validation error with a 302 redirect, and other errors with an HTML page.
+        // Answer with JSON instead, keeping a real error status (never 200: the app treats any 200
+        // as success). Calls that send the Accept header are handled above and are unchanged.
+        $exceptions->render(function (Throwable $e, $request) {
+            if ($request->expectsJson() || ! $request->is('api/*')) {
+                return;
+            }
+
+            if ($e instanceof \Illuminate\Validation\ValidationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation error',
+                    'errors' => $e->errors(),
+                ], 422);
+            }
+
+            if ($e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException) {
+                return response()->json(['success' => false, 'message' => 'Record not found'], 404);
+            }
+
+            if ($e instanceof \Illuminate\Auth\Access\AuthorizationException) {
+                return response()->json(['success' => false, 'message' => $e->getMessage() ?: 'Forbidden'], 403);
+            }
+
+            if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
+                return response()->json(
+                    ['success' => false, 'message' => $e->getMessage() ?: 'Error'],
+                    $e->getStatusCode(),
+                    $e->getHeaders()
+                );
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => config('app.debug') ? $e->getMessage() : 'Server error',
+            ], 500);
+        });
     })->create();
