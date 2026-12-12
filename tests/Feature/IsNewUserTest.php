@@ -76,7 +76,21 @@ class IsNewUserTest extends TestCase
     public function test_refresh_without_a_valid_token(): void
     {
         $this->postJson('/api/refresh')->assertOk()
-            ->assertJsonPath('data.is_valid', false)->assertJsonPath('data.is_new', false);
+            ->assertJsonPath('data.is_valid', false)->assertJsonPath('data.is_new', false)
+            ->assertJsonPath('data.user', null);
+    }
+
+    public function test_refresh_returns_the_same_user_object_as_login(): void
+    {
+        $user = User::create(['phone' => '9876543210'])->fresh();
+        Passport::actingAs($user);
+        $loginUser = fn() => AuthResponseDTO::make(['user' => $user->fresh(), 'token' => 't'])['user'];
+
+        $this->assertSame($loginUser(), $this->postJson('/api/refresh')->assertOk()->json('data.user'));
+
+        $this->call('POST', '/api/players/update', $this->profile($user))->assertOk();
+        $this->postJson('/api/refresh')->assertJsonPath('data.user.name', 'Test Player');
+        $this->assertSame($loginUser(), $this->postJson('/api/refresh')->json('data.user'));
     }
 
     public function test_role_is_accepted_in_any_letter_case_but_must_be_a_known_role(): void
